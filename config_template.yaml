@@ -1,0 +1,30 @@
+# Real-city config for city_loader.py  ->  python city_loader.py --config config_template.yaml
+city_name: "Gurugram, India"      # used for the map title and, if use_osm is true, for geocoding
+use_osm: false                    # true = fetch bbox + no-build zones (water, parks, residential...) from OpenStreetMap
+                                  #        needs: pip install osmnx   and internet access
+bbox: [28.39, 76.95, 28.52, 77.12]  # [min_lat, min_lon, max_lat, max_lon]; ignored when use_osm is true
+
+population: data/ind_population.tif   # WorldPop India GeoTIFF, "people per pixel" product (needs: pip install rasterio)
+                                      # or a CSV with columns: lat,lon,population
+existing_warehouses: data/warehouses.csv   # CSV with columns: lat,lon
+land_cost_csv: null               # optional CSV: lat,lon,rate_per_sqm  (INR). null = use the distance-to-centre PROXY
+
+grid_km: 1.0                      # size of each demand cell / candidate site
+n_candidates: 60                  # candidate sites kept for the QUBO (keep <= ~100 for quantum/simulator runs)
+out_dir: results
+
+model:
+  K: 3                            # number of NEW warehouses
+  tau: 3.0                        # service-radius scale in km (distance decay)
+  min_spacing: 2.0                # km between two new warehouses
+  alpha: 0.5                      # cannibalization strength
+
+econ:                             # PLACEHOLDERS - replace with real numbers
+  plot_area_sqm: 4000
+  build_cost_inr: 20000000
+  horizon_years: 10               # one-off land+build cost is spread over this many years
+  proxy_base_rate_inr_per_sqm: 15000
+  proxy_centre_premium: 2.0
+  proxy_decay_km: 8.0
+  profit_per_capita_inr: auto     # 'auto' calibrates so a good site earns target_ratio x its cost; or give a real INR/person/year
+  target_ratio: 1.5
